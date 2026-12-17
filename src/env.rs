@@ -24,3 +24,14 @@ pub static ISSUER: LazyLock<String> =
 /// The hostname, parsed from the `ORIGIN` - port not included.
 pub static HOST_NAME: LazyLock<String> =
     LazyLock::new(|| String::from(ORIGIN.host_str().expect("ORIGIN does not have valid host")));
+
+/// The domain to use for the cookie.
+/// This assumes we want the cookie to be used on all subdomains.
+pub static COOKIE_DOMAIN: LazyLock<String> = LazyLock::new(|| {
+    let host: Vec<&str> = HOST_NAME.rsplitn(3, ".").take(2).collect();
+    if host.len() >= 2 {
+        return format!(".{}", host.join("."));
+    }
+
+    return HOST_NAME.to_string();
+});

@@ -1,5 +1,5 @@
 use crate::db::{Passkey, select_passkeys, select_user};
-use crate::env::{HOST_NAME, ISSUER, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY};
+use crate::env::{COOKIE_DOMAIN, HOST_NAME, ISSUER, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY};
 use axum_extra::extract::{CookieJar, cookie::Cookie};
 use chrono::Utc;
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
@@ -65,6 +65,7 @@ pub fn authenticate(cookies: CookieJar, email: String) -> Result<CookieJar, Stri
                 .path("/")
                 .max_age(cookie_expiration)
                 .secure(!HOST_NAME.eq("localhost"))
+                .domain(COOKIE_DOMAIN.to_string())
                 .http_only(true)
                 .build();
             Ok(cookies.add(cookie))
