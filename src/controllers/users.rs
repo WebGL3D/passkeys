@@ -94,6 +94,11 @@ pub async fn update_email(
     cookies: CookieJar,
     Json(body): Json<UpdateEmailRequest>,
 ) -> (CookieJar, impl IntoResponse) {
+    let original_name = match fetch(cookies.clone()) {
+        Ok(user) => user.name,
+        Err(_) => return (cookies, StatusCode::UNAUTHORIZED.into_response()),
+    };
+
     let original_email = match fetch(cookies.clone()) {
         Ok(user) => user.sub,
         Err(_) => return (cookies, StatusCode::UNAUTHORIZED.into_response()),
@@ -113,7 +118,7 @@ pub async fn update_email(
     match db1_update_email(new_email.to_string(), original_email).await {
         Ok(passkeys) => {
             println!("Updated {} passkeys with new email address", passkeys.len());
-            match authenticate(cookies.clone(), new_email) {
+            match authenticate(cookies.clone(), new_email, original_name) {
                 Ok(c) => (c, StatusCode::NO_CONTENT.into_response()),
                 Err(err) => {
                     println!("Failed to authenticate after email update: {err}");
