@@ -94,13 +94,8 @@ pub async fn update_email(
     cookies: CookieJar,
     Json(body): Json<UpdateEmailRequest>,
 ) -> (CookieJar, impl IntoResponse) {
-    let original_name = match fetch(cookies.clone()) {
-        Ok(user) => user.name,
-        Err(_) => return (cookies, StatusCode::UNAUTHORIZED.into_response()),
-    };
-
-    let original_email = match fetch(cookies.clone()) {
-        Ok(user) => user.sub,
+    let (original_name, original_email) = match fetch(cookies.clone()) {
+        Ok(user) => (user.name, user.sub),
         Err(_) => return (cookies, StatusCode::UNAUTHORIZED.into_response()),
     };
 
