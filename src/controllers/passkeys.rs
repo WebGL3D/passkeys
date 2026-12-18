@@ -392,11 +392,11 @@ pub async fn signup(
         attestation_object,
         request.response.transports,
         email.to_string(),
-        display_name,
+        display_name.to_string(),
     )
     .await
     {
-        Ok(_) => match authenticate(cookies.clone(), email) {
+        Ok(_) => match authenticate(cookies.clone(), email, display_name) {
             Ok(c) => (c, StatusCode::CREATED.into_response()),
             Err(err) => {
                 println!("Failed to update cookie jar after passkey saved: {err}");
@@ -611,7 +611,7 @@ pub async fn signin(
         }
     };
 
-    match authenticate(cookies.clone(), email) {
+    match authenticate(cookies.clone(), email, user.display_name) {
         Ok(c) => (
             c,
             (

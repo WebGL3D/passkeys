@@ -9,6 +9,9 @@ const AUTH_COOKIE_NAME: &str = "auth_token";
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AuthCookie {
+    /// The chosen display name for the authenticated user.
+    pub name: String,
+
     /// The email address of the authenticated user.
     pub sub: String,
 
@@ -44,7 +47,7 @@ pub fn fetch(cookies: CookieJar) -> Result<AuthCookie, String> {
 }
 
 /// Authenticates the cookie jar with a JWT.
-pub fn authenticate(cookies: CookieJar, email: String) -> Result<CookieJar, String> {
+pub fn authenticate(cookies: CookieJar, email: String, name: String) -> Result<CookieJar, String> {
     let private_key = match EncodingKey::from_rsa_pem(JWT_PRIVATE_KEY.as_bytes()) {
         Ok(key) => key,
         Err(e) => return Err(e.to_string()),
@@ -54,6 +57,7 @@ pub fn authenticate(cookies: CookieJar, email: String) -> Result<CookieJar, Stri
     match encode(
         &Header::new(Algorithm::RS256),
         &AuthCookie {
+            name,
             sub: email,
             exp: (Utc::now().timestamp() + cookie_expiration.whole_seconds()) as usize,
             iss: ISSUER.to_string(),
@@ -143,6 +147,7 @@ mod tests {
                 .add(Cookie::new("foo", "bar"))
                 .add(Cookie::new("a", "b")),
             String::from("hello"),
+            String::from("world"),
         )
         .unwrap();
     }
