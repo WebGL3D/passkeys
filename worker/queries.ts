@@ -1,4 +1,6 @@
 import { env } from 'cloudflare:workers';
+import CHALLENGES_REDEEM from '../queries/challenges/delete.sql';
+import CHALLENGES_INSERT from '../queries/challenges/insert.sql';
 import PASSKEYS_CREATE_TABLE from '../queries/passkeys/table.sql';
 import USERS_CREATE_TABLE from '../queries/users/table.sql';
 
@@ -35,9 +37,6 @@ const CHALLENGES_CREATE_TABLE = `CREATE TABLE IF NOT EXISTS challenges(
 /* Cleanup old challenges */
 DELETE FROM challenges WHERE expiration < (unixepoch('subsec') * 1000);
 `;
-
-const CHALLENGES_INSERT = `INSERT INTO challenges ([id], [email_hash]) VALUES (?, ?) RETURNING *`;
-const CHALLENGES_REDEEM = `DELETE FROM challenges WHERE [id] = ? RETURNING *`;
 
 /* Users */
 const USERS_SELECT_EMAIL_HASH = `SELECT * FROM users WHERE [email_hash] = ?`;
