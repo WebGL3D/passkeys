@@ -1,47 +1,9 @@
 import { env } from 'cloudflare:workers';
+import PASSKEYS_CREATE_TABLE from '../queries/passkeys/table.sql';
 import USERS_CREATE_TABLE from '../queries/users/table.sql';
 
 // TODO: Can we import this from the SQL file?
 /* Passkeys */
-const PASSKEYS_CREATE_TABLE = `CREATE TABLE IF NOT EXISTS passkeys(
-  /* Maps to https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/id */
-  id         TEXT PRIMARY KEY,
-
-  /* The ID of the user that the passkey belongs to */
-  user_id TEXT,
-
-  /* The public key PEM that belongs to the passkey */
-  public_key TEXT,
-
-  /* The algorithm for the public key */
-  public_key_algorithm INTEGER,
-
-  /* The format of the passkey at initial attestation */
-  format TEXT,
-
-  /* The Authenticator Attestation Globally Unique Identifier */
-  aaguid TEXT,
-
-  /* How many times the private key has signed a challenge */
-  sign_count INTEGER DEFAULT(0),
-
-  /* The flags the passkey had at signup */
-  flags INTEGER,
-
-  /* A CSV of the transports array the passkey had at signup */
-  transports STRING,
-
-  /* A timestamp for when the passkey was created */
-  created    INTEGER DEFAULT(unixepoch('subsec') * 1000),
-
-  /* A timestamp for when the passkey record was last modified */
-  updated    INTEGER DEFAULT(unixepoch('subsec') * 1000),
-
-  /* A timestamp for when the passkey was last used for authentication */
-  last_used  INTEGER DEFAULT(unixepoch('subsec') * 1000)
-);
-`;
-
 const PASSKEYS_SELECT_USER_ID = `SELECT * FROM passkeys WHERE [user_id] = ?`;
 const PASSKEYS_INSERT = `INSERT INTO passkeys ([id], [user_id], [public_key], [public_key_algorithm], [format], [aaguid], [flags], [transports]) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`;
 const PASSKEYS_UPDATE_SIGN_COUNT = `UPDATE passkeys SET
