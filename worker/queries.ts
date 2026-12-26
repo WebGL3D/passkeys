@@ -1,30 +1,17 @@
 import { env } from 'cloudflare:workers';
 import CHALLENGES_REDEEM from '../queries/challenges/delete.sql';
 import CHALLENGES_INSERT from '../queries/challenges/insert.sql';
+import PASSKEYS_DELETE from '../queries/passkeys/delete.sql';
+import PASSKEYS_INSERT from '../queries/passkeys/insert.sql';
+import PASSKEYS_SELECT_USER_ID from '../queries/passkeys/select-by-userid.sql';
 import PASSKEYS_CREATE_TABLE from '../queries/passkeys/table.sql';
+import PASSKEYS_UPDATE_LAST_USED from '../queries/passkeys/update-last-used.sql';
+import PASSKEYS_UPDATE_SIGN_COUNT from '../queries/passkeys/update-sign-count.sql';
 import USERS_DELETE from '../queries/users/delete.sql';
 import USERS_INSERT from '../queries/users/insert.sql';
 import USERS_SELECT_EMAIL_HASH from '../queries/users/select-by-email-hash.sql';
 import USERS_CREATE_TABLE from '../queries/users/table.sql';
 import USERS_UPDATE_EMAIL_HASH from '../queries/users/update-email-hash.sql';
-
-// TODO: Can we import this from the SQL file?
-/* Passkeys */
-const PASSKEYS_SELECT_USER_ID = `SELECT * FROM passkeys WHERE [user_id] = ?`;
-const PASSKEYS_INSERT = `INSERT INTO passkeys ([id], [user_id], [public_key], [public_key_algorithm], [format], [aaguid], [flags], [transports]) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`;
-const PASSKEYS_UPDATE_SIGN_COUNT = `UPDATE passkeys SET
-  [sign_count] = ?,
-  [updated] = unixepoch('subsec') * 1000,
-  [last_used] = unixepoch('subsec') * 1000
-WHERE [id] = ?
-AND [sign_count] < ?
-RETURNING *`;
-const PASSKEYS_UPDATE_LAST_USED = `UPDATE passkeys SET
-  [updated] = unixepoch('subsec') * 1000,
-  [last_used] = unixepoch('subsec') * 1000
-WHERE [id] = ?
-RETURNING *`;
-const PASSKEYS_DELETE = `DELETE FROM passkeys WHERE [id] = ? RETURNING *`;
 
 /* Challenges */
 const CHALLENGES_CREATE_TABLE = `CREATE TABLE IF NOT EXISTS challenges(
