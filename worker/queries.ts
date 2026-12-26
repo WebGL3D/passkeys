@@ -2,7 +2,11 @@ import { env } from 'cloudflare:workers';
 import CHALLENGES_REDEEM from '../queries/challenges/delete.sql';
 import CHALLENGES_INSERT from '../queries/challenges/insert.sql';
 import PASSKEYS_CREATE_TABLE from '../queries/passkeys/table.sql';
+import USERS_DELETE from '../queries/users/delete.sql';
+import USERS_INSERT from '../queries/users/insert.sql';
+import USERS_SELECT_EMAIL_HASH from '../queries/users/select-by-email-hash.sql';
 import USERS_CREATE_TABLE from '../queries/users/table.sql';
+import USERS_UPDATE_EMAIL_HASH from '../queries/users/update-email-hash.sql';
 
 // TODO: Can we import this from the SQL file?
 /* Passkeys */
@@ -37,18 +41,6 @@ const CHALLENGES_CREATE_TABLE = `CREATE TABLE IF NOT EXISTS challenges(
 /* Cleanup old challenges */
 DELETE FROM challenges WHERE expiration < (unixepoch('subsec') * 1000);
 `;
-
-/* Users */
-const USERS_SELECT_EMAIL_HASH = `SELECT * FROM users WHERE [email_hash] = ?`;
-const USERS_INSERT = `INSERT INTO users ([id], [display_name], [email_hash]) VALUES (?, ?, ?) RETURNING *`;
-const USERS_UPDATE_EMAIL_HASH = `UPDATE users SET
-  [email_hash] = ?,
-  [updated] = unixepoch('subsec') * 1000
-WHERE [email_hash] = ?
-RETURNING *`;
-const USERS_DELETE = `DELETE FROM challenges WHERE [email_hash] = ?;
-DELETE FROM passkeys WHERE [user_id] = (SELECT [id] FROM users WHERE [email_hash] = ?);
-DELETE FROM users WHERE [email_hash] = ? RETURNING *`;
 
 const QUERIES: { [name: string]: string } = {
   /* Passkeys */
