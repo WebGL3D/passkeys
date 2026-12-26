@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import CHALLENGES_REDEEM from '../queries/challenges/delete.sql';
 import CHALLENGES_INSERT from '../queries/challenges/insert.sql';
+import CHALLENGES_CREATE_TABLE_RAW from '../queries/challenges/table.sql';
 import PASSKEYS_DELETE from '../queries/passkeys/delete.sql';
 import PASSKEYS_INSERT from '../queries/passkeys/insert.sql';
 import PASSKEYS_SELECT_USER_ID from '../queries/passkeys/select-by-userid.sql';
@@ -13,21 +14,17 @@ import USERS_SELECT_EMAIL_HASH from '../queries/users/select-by-email-hash.sql';
 import USERS_CREATE_TABLE from '../queries/users/table.sql';
 import USERS_UPDATE_EMAIL_HASH from '../queries/users/update-email-hash.sql';
 
-/* Challenges */
-const CHALLENGES_CREATE_TABLE = `CREATE TABLE IF NOT EXISTS challenges(
-    /* The challenge token itself */
-    id         TEXT PRIMARY KEY,
+// Example: ${env.FOO} -> FOO_VALUE
+function replaceSqlEnvvar(query: string) {
+  return query.replace(
+    /\$\{\s*env\.(\w+)\s*}/g,
+    (_str: string, name: string) => {
+      return `${env[name as keyof typeof env] || `MISSING_ENV_${name}`}`;
+    },
+  );
+}
 
-    /* The hash of the email address the challenge belongs to */
-    email_hash TEXT NOT NULL,
-
-    /* A timestamp for when the challenge will expire */
-    expiration    INTEGER DEFAULT((unixepoch('subsec') * 1000) + ${Number(env.CHALLENGE_EXPIRATION_SECONDS) * 1000})
-);
-
-/* Cleanup old challenges */
-DELETE FROM challenges WHERE expiration < (unixepoch('subsec') * 1000);
-`;
+const CHALLENGES_CREATE_TABLE = replaceSqlEnvvar(CHALLENGES_CREATE_TABLE_RAW);
 
 const QUERIES: { [name: string]: string } = {
   /* Passkeys */

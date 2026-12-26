@@ -39,4 +39,10 @@ describe('queries', () => {
       expect(tableNames).toEqual([expectedTableName]);
     },
   );
+
+  test('Should replace envvars', () => {
+    expect(QUERIES.CHALLENGES_INSERT).contains(
+      `INTEGER DEFAULT((unixepoch('subsec') * 1000) + (300 * 1000))`,
+    );
+  });
 });
